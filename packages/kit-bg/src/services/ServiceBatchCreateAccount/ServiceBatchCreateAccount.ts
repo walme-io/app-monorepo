@@ -597,7 +597,7 @@ class ServiceBatchCreateAccount extends ServiceBase {
     showOnOneKey?: boolean;
     saveToCache?: boolean;
     loopMode?: boolean;
-  }): Promise<IHwAllNetworkPrepareAccountsResponse | undefined> {
+  }) {
     const hwAllNetworkPrepareAccountsResponse =
       new HardwareAllNetworkGetAddressResponse();
 
@@ -661,106 +661,79 @@ class ServiceBatchCreateAccount extends ServiceBase {
             }
           }
           if (bundleParams.length && deviceParams?.dbDevice) {
-// <<<<<<< HEAD
             const sdk = await this.backgroundApi.serviceHardware.getSDKInstance(
               {
                 connectId: deviceParams.dbDevice?.connectId,
               },
             );
-            hwAllNetworkPrepareAccountsResponse = (await convertDeviceResponse(
-              async () => {
-                // throw new NewFirmwareForceUpdate({ payload: {} });
+            hwAllNetworkPrepareAccountsResponse.bundleLength =
+              bundleParams.length;
+            console.log(
+              'getHwAllNetworkPrepareAccountsResponse__bundleParams>>>>>>>',
+              {
+                length: bundleParams.length,
+                loopMode: params.loopMode,
+              },
+            );
 
-                appEventBus.emit(
-                  EAppEventBusNames.SDKGetAllNetworkAddressesStart,
-                  undefined,
-                );
-                try {
-                  const compatibleConnectId =
-                    await this.backgroundApi.serviceHardware.getCompatibleConnectId(
-                      {
-                        connectId: deviceParams.dbDevice?.connectId || '',
-                        featuresDeviceId: deviceParams.dbDevice?.deviceId || '',
-                        hardwareCallContext:
-                          EHardwareCallContext.USER_INTERACTION,
-                      },
-                    );
+            // throw new NewFirmwareForceUpdate({ payload: {} });
+
+            appEventBus.emit(
+              EAppEventBusNames.SDKGetAllNetworkAddressesStart,
+              undefined,
+            );
+
+            const compatibleConnectId =
+              await this.backgroundApi.serviceHardware.getCompatibleConnectId({
+                connectId: deviceParams.dbDevice?.connectId || '',
+                featuresDeviceId: deviceParams.dbDevice?.deviceId || '',
+                hardwareCallContext: EHardwareCallContext.USER_INTERACTION,
+              });
+
+            let allNetworkGetAddressResponse: IHwAllNetworkPrepareAccountsItem[] =
+              [];
+            try {
+              allNetworkGetAddressResponse = (await convertDeviceResponse(
+                async () => {
+                  const sdkPromiseResult = params.loopMode
+                    ? sdk.allNetworkGetAddressByLoop(
+                        compatibleConnectId,
+                        deviceParams.dbDevice?.deviceId || '',
+                        {
+                          ...deviceParams.deviceCommonParams,
+                          bundle: bundleParams,
+                          // loopMode: params.loopMode,
+                          onLoopItemResponse: (data) => {
+                            console.log('onLoopItemResponse', data);
+
+                            // TODO handle device locked or reboot error
+                            // TODO handle network not support error
+                            if (data) {
+                              hwAllNetworkPrepareAccountsResponse.onSdkItemCallResponse(
+                                data as IHwAllNetworkPrepareAccountsItem,
+                              );
+                            }
+                          },
+                          onAllItemsResponse: (data) => {
+                            console.log('onAllItemsResponse', data);
+                            appEventBus.emit(
+                              EAppEventBusNames.SDKGetAllNetworkAddressesEnd,
+                              undefined,
+                            );
+                          },
+                        },
+                      )
+                    : sdk.allNetworkGetAddress(
+                        compatibleConnectId,
+                        deviceParams.dbDevice?.deviceId || '',
+                        {
+                          ...deviceParams.deviceCommonParams,
+                          bundle: bundleParams,
+                        },
+                      );
+
                   const sdkAllNetworkGetAddressResponse =
-                    await sdk.allNetworkGetAddress(
-                      compatibleConnectId,
-                      deviceParams.dbDevice?.deviceId || '',
-                      {
-                        ...deviceParams.deviceCommonParams,
-                        bundle: bundleParams,
-                      },
-                    );
-// =======
-//             const sdk =
-//               await this.backgroundApi.serviceHardware.getSDKInstance();
-//             // hwAllNetworkPrepareAccountsResponse
-
-//             hwAllNetworkPrepareAccountsResponse.bundleLength =
-//               bundleParams.length;
-
-//             console.log(
-//               'getHwAllNetworkPrepareAccountsResponse__bundleParams>>>>>>>',
-//               {
-//                 length: bundleParams.length,
-//                 loopMode: params.loopMode,
-//               },
-//             );
-
-//             // throw new NewFirmwareForceUpdate({ payload: {} });
-
-//             appEventBus.emit(
-//               EAppEventBusNames.SDKGetAllNetworkAddressesStart,
-//               undefined,
-//             );
-//             let allNetworkGetAddressResponse: IHwAllNetworkPrepareAccountsItem[] =
-//               [];
-//             try {
-//               allNetworkGetAddressResponse = (await convertDeviceResponse(
-//                 async () => {
-//                   const sdkPromiseResult = params.loopMode
-//                     ? sdk.allNetworkGetAddressByLoop(
-//                         deviceParams.dbDevice?.connectId || '',
-//                         deviceParams.dbDevice?.deviceId || '',
-//                         {
-//                           ...deviceParams.deviceCommonParams,
-//                           bundle: bundleParams,
-//                           // loopMode: params.loopMode,
-//                           onLoopItemResponse: (data, error0) => {
-//                             console.log('onLoopItemResponse', data, error0);
-
-//                             // TODO handle device locked or reboot error
-//                             // TODO handle network not support error
-//                             if (data) {
-//                               hwAllNetworkPrepareAccountsResponse.onSdkItemCallResponse(
-//                                 data as IHwAllNetworkPrepareAccountsItem,
-//                               );
-//                             }
-//                           },
-//                           onAllItemsResponse: (data) => {
-//                             console.log('onAllItemsResponse', data);
-//                             appEventBus.emit(
-//                               EAppEventBusNames.SDKGetAllNetworkAddressesEnd,
-//                               undefined,
-//                             );
-//                           },
-//                         },
-//                       )
-//                     : sdk.allNetworkGetAddress(
-//                         deviceParams.dbDevice?.connectId || '',
-//                         deviceParams.dbDevice?.deviceId || '',
-//                         {
-//                           ...deviceParams.deviceCommonParams,
-//                           bundle: bundleParams,
-//                         },
-//                       );
-
-//                   const sdkAllNetworkGetAddressResponse =
-//                     await sdkPromiseResult;
-// >>>>>>> d8f08fa648 (fix: optimize hardware batch create account)
+                    await sdkPromiseResult;
 
                   console.log('sdk.allNetworkGetAddress response', {
                     bundle: bundleParams,
