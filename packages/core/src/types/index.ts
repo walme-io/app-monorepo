@@ -4,13 +4,13 @@ import type {
   ISecretPrivateKeyInfo,
   ISecretPublicKeyInfo,
 } from '@onekeyhq/core/src/secret';
+import type { IHardwareGetPubOrAddressExtraInfo } from '@onekeyhq/shared/types/device';
 
 import type { EAddressEncodings } from './coreEnums';
 import type { ICurveName } from './coreTypesBase';
 import type { IUnsignedMessage } from './coreTypesMessage';
 import type { IUnsignedTxPro } from './coreTypesTx';
 import type { IBtcForkNetwork } from '../chains/btc/types';
-import { IHardwareGetPubOrAddressExtraInfo } from '@onekeyhq/shared/types/device';
 
 export * from './coreEnums';
 export * from './coreTypesBase';
