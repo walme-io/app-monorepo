@@ -10,6 +10,7 @@ import type { ICurveName } from './coreTypesBase';
 import type { IUnsignedMessage } from './coreTypesMessage';
 import type { IUnsignedTxPro } from './coreTypesTx';
 import type { IBtcForkNetwork } from '../chains/btc/types';
+import { IHardwareGetPubOrAddressExtraInfo } from '@onekeyhq/shared/types/device';
 
 export * from './coreEnums';
 export * from './coreTypesBase';
@@ -91,6 +92,7 @@ export type ICoreApiGetAddressItem = {
   xpub?: string;
   xpubSegwit?: string;
   addresses?: { [relPathOrNetworkId: string]: string };
+  __hwExtraInfo__: IHardwareGetPubOrAddressExtraInfo | undefined;
 };
 export type ICoreApiGetAddressesResult = {
   addresses: ICoreApiGetAddressItem[];

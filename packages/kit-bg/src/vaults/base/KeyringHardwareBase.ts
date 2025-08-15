@@ -12,10 +12,11 @@ import {
 } from '@onekeyhq/shared/src/errors/utils/deviceErrorUtils';
 import { HardwareSDK } from '@onekeyhq/shared/src/hardware/instance';
 import { defaultLogger } from '@onekeyhq/shared/src/logger/logger';
-import {
-  EConfirmOnDeviceType,
-  type IDeviceResponse,
-  type IGetDeviceAccountDataParams,
+import { EConfirmOnDeviceType } from '@onekeyhq/shared/types/device';
+import type {
+  IDeviceResponse,
+  IGetDeviceAccountDataParams,
+  IHardwareGetPubOrAddressExtraInfo,
 } from '@onekeyhq/shared/types/device';
 
 import { EVaultKeyringTypes } from '../types';
@@ -144,7 +145,11 @@ export abstract class KeyringHardwareBase extends KeyringBase {
     });
   }
 
-  async getAllNetworkPrepareAccounts<T>({
+  async getAllNetworkPrepareAccounts<
+    T extends {
+      __hwExtraInfo__: IHardwareGetPubOrAddressExtraInfo | undefined;
+    },
+  >({
     hwSdkNetwork,
     params,
     usedIndexes,
@@ -186,7 +191,13 @@ export abstract class KeyringHardwareBase extends KeyringBase {
             hwSdkNetwork,
           });
           if (account && account.success && account.payload) {
-            resultAccounts.push(buildResultAccount({ account, index }));
+            const resultAccount = buildResultAccount({ account, index });
+            if (resultAccount) {
+              resultAccount.__hwExtraInfo__ = {
+                rootFingerprint: account?.payload?.rootFingerprint,
+              };
+            }
+            resultAccounts.push(resultAccount);
           }
         }
         if (resultAccounts.length === usedIndexes.length) {

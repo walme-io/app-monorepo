@@ -419,6 +419,8 @@ export type IHwAllNetworkPrepareAccountsItem =
 
     payload?: IHwAllNetworkPrepareAccountsItemErrorPayload & {
       address?: string;
+      path?: string;
+      rootFingerprint?: number;
 
       pub?: string;
       publicKey?: string; // cosmos, sui, aptos 缺

@@ -3376,6 +3376,11 @@ export abstract class LocalDbBase extends LocalDbBaseContainer {
   validateAccountsFields(accounts: IDBAccount[]) {
     if (process.env.NODE_ENV !== 'production') {
       accounts.forEach((account) => {
+        if (account.__hwExtraInfo__) {
+          throw new OneKeyLocalError(
+            'validateAccountsFields ERROR: account.__hwExtraInfo__ should be removed before save to DB',
+          );
+        }
         const accountId = account.id;
 
         const walletId = accountUtils.getWalletIdFromAccountId({
@@ -3578,6 +3583,13 @@ export abstract class LocalDbBase extends LocalDbBaseContainer {
     // accountNameBuilder for watching, imported, external account
     accountNameBuilder?: (data: { nextAccountId: number }) => string;
   }): Promise<{ isOverrideAccounts: boolean; existsAccounts: IDBAccount[] }> {
+    // eslint-disable-next-line no-param-reassign
+    accounts = accounts.map((account) => {
+      const { __hwExtraInfo__, ...rest } = account;
+      return {
+        ...rest,
+      };
+    });
     this.validateAccountsFields(accounts);
 
     const wallet = await this.getWallet({ walletId });

@@ -704,7 +704,18 @@ class ServiceBatchCreateAccount extends ServiceBase {
                           bundle: bundleParams,
                           // loopMode: params.loopMode,
                           onLoopItemResponse: (data) => {
-                            console.log('onLoopItemResponse', data);
+                            if (hideCheckingDeviceLoading) {
+                              // TODO close PIN dialog or passphrase dialog
+                              void this.backgroundApi.serviceHardwareUI.closeHardwareUiStateDialog(
+                                {
+                                  connectId: compatibleConnectId,
+                                },
+                              );
+                            }
+                            console.log(
+                              'sdk.allNetworkGetAddressByLoop__onLoopItemResponse',
+                              data,
+                            );
 
                             // TODO handle device locked or reboot error
                             // TODO handle network not support error
@@ -715,7 +726,10 @@ class ServiceBatchCreateAccount extends ServiceBase {
                             }
                           },
                           onAllItemsResponse: (data) => {
-                            console.log('onAllItemsResponse', data);
+                            console.log(
+                              'sdk.allNetworkGetAddressByLoop__onAllItemsResponse',
+                              data,
+                            );
                             appEventBus.emit(
                               EAppEventBusNames.SDKGetAllNetworkAddressesEnd,
                               undefined,

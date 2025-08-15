@@ -85,42 +85,43 @@ export function AccountSelectorAccountListItem({
   mergeDeriveAssetsEnabled: boolean | undefined;
 }) {
   // Render counter with 5-second reset
-  const renderCountersRef = useRef<
-    Map<string, { count: number; timer: ReturnType<typeof setTimeout> }>
-  >(new Map());
+  // const renderCountersRef = useRef<
+  //   Map<string, { count: number; timer: ReturnType<typeof setTimeout> }>
+  // >(new Map());
 
-  const getRenderCount = (id: string): number => {
-    const counters = renderCountersRef.current;
-    const existing = counters.get(id);
+  // const getRenderCount = (id: string): number => {
+  //   const counters = renderCountersRef.current;
+  //   const existing = counters.get(id);
 
-    if (existing) {
-      // Clear existing timer
-      clearTimeout(existing.timer);
-      // Increment count
-      existing.count += 1;
-    } else {
-      // Create new counter
-      counters.set(id, { count: 1, timer: setTimeout(() => {}, 0) });
-    }
+  //   if (existing) {
+  //     // Clear existing timer
+  //     clearTimeout(existing.timer);
+  //     // Increment count
+  //     existing.count += 1;
+  //   } else {
+  //     // Create new counter
+  //     counters.set(id, { count: 1, timer: setTimeout(() => {}, 0) });
+  //   }
 
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-    const current = counters.get(id)!;
+  //   // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+  //   const current = counters.get(id)!;
 
-    // Set new timer to reset after 5 seconds
-    current.timer = setTimeout(() => {
-      counters.delete(id);
-    }, 5000);
+  //   // Set new timer to reset after 5 seconds
+  //   current.timer = setTimeout(() => {
+  //     counters.delete(id);
+  //   }, 5000);
 
-    return current.count;
-  };
+  //   return current.count;
+  // };
 
-  const renderCount = getRenderCount(item.id);
+  // const renderCount = getRenderCount(item.id);
 
-  console.log('AccountSelectorAccountListItem__render', {
-    id: item.id,
-    name: item.name,
-    renderCount,
-  });
+  // console.log('AccountSelectorAccountListItem__render', {
+  //   id: item.id,
+  //   name: item.name,
+  //   renderCount,
+  // });
+
   const actions = useAccountSelectorActions();
   const navigation = useAppNavigation();
   const {
