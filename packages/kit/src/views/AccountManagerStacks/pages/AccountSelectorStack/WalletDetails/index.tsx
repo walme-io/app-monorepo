@@ -682,6 +682,7 @@ function WalletDetailsView({ num }: IWalletDetailsProps) {
       sectionDataOriginal?.length &&
       focusedWalletInfo?.wallet?.id ? (
         <AccountSearchBar
+          editable={editable}
           searchText={searchText}
           onSearchTextChange={setSearchText}
           num={num}
