@@ -71,6 +71,9 @@ export type IBatchBuildAccountsParams = IBatchBuildAccountsBaseParams & {
   hwAllNetworkPrepareAccountsResponse:
     | IHwAllNetworkPrepareAccountsResponse
     | undefined;
+  hwRootFingerprintInfo?: {
+    rootFingerprint: number | undefined;
+  };
 };
 
 export type IBatchBuildAccountsNormalFlowParams =
@@ -197,6 +200,12 @@ class ServiceBatchCreateAccount extends ServiceBase {
       }),
     ]);
 
+    const hwRootFingerprintInfo: {
+      rootFingerprint: number | undefined;
+    } = {
+      rootFingerprint: undefined,
+    };
+
     let hwAllNetworkPrepareAccountsResponse:
       | IHwAllNetworkPrepareAccountsResponse
       | undefined;
@@ -261,6 +270,7 @@ class ServiceBatchCreateAccount extends ServiceBase {
               showUIProgress: payload.params.showUIProgress,
               errorMessage: payload.params.errorMessage,
             });
+            // TODO check if fingerprint is changed, if changed, exit flow with error
             const resp = await this.batchBuildAccounts({
               ...payload.params,
               ...networkParams,
@@ -269,6 +279,7 @@ class ServiceBatchCreateAccount extends ServiceBase {
               saveToDb,
               saveToCache: payload.saveToCache,
               hwAllNetworkPrepareAccountsResponse,
+              hwRootFingerprintInfo,
             });
             result.accountsForCreate = result.accountsForCreate.concat(
               resp.accountsForCreate,
@@ -725,11 +736,20 @@ class ServiceBatchCreateAccount extends ServiceBase {
                               );
                             }
                           },
-                          onAllItemsResponse: (data) => {
+                          onAllItemsResponse: (data, error) => {
+                            // TODO lock device, reject pin or correct pin, data and error is undefined
                             console.log(
                               'sdk.allNetworkGetAddressByLoop__onAllItemsResponse',
                               data,
+                              error,
                             );
+                            if (data === undefined && error === undefined) {
+                              hwAllNetworkPrepareAccountsResponse.rejectAllResponse(
+                                new OneKeyLocalError(
+                                  'Device communication interrupted, please try again later (386147)',
+                                ),
+                              );
+                            }
                             appEventBus.emit(
                               EAppEventBusNames.SDKGetAllNetworkAddressesEnd,
                               undefined,
@@ -1133,6 +1153,7 @@ class ServiceBatchCreateAccount extends ServiceBase {
     hwAllNetworkPrepareAccountsResponse,
     isVerifyAddressAction,
     errorMessage,
+    hwRootFingerprintInfo,
   }: IBatchBuildAccountsParams): Promise<{
     accountsForCreate: IBatchCreateAccount[];
   }> {
@@ -1168,6 +1189,53 @@ class ServiceBatchCreateAccount extends ServiceBase {
       key: string;
       accountForCreate: IBatchCreateAccount;
     }) => {
+      if (
+        accountUtils.isHwWallet({
+          walletId,
+        }) &&
+        !accountUtils.isQrWallet({
+          walletId,
+        })
+      ) {
+        if (!accountForCreate?.__hwExtraInfo__) {
+          // void this.backgroundApi.serviceApp.showToast({
+          //   message:
+          //     'batchBuildAccounts ERROR: accountForCreate.__hwExtraInfo__ is required',
+          //   method: 'error',
+          //   title: 'Error',
+          // });
+          console.error(
+            'batchBuildAccounts ERROR: accountForCreate.__hwExtraInfo__ is required',
+            {
+              accountForCreate,
+              networkId,
+              deriveType,
+              indexes,
+            },
+          );
+          // TODO custom Error for: forceExitFlowWhenErrorMatched
+          throw new OneKeyLocalError(
+            'batchBuildAccounts ERROR: accountForCreate.__hwExtraInfo__ is required',
+          );
+        }
+        if (
+          hwRootFingerprintInfo &&
+          isNil(hwRootFingerprintInfo.rootFingerprint)
+        ) {
+          hwRootFingerprintInfo.rootFingerprint =
+            accountForCreate.__hwExtraInfo__.rootFingerprint;
+        }
+        if (
+          hwRootFingerprintInfo &&
+          !isNil(hwRootFingerprintInfo?.rootFingerprint) &&
+          accountForCreate.__hwExtraInfo__.rootFingerprint !==
+            hwRootFingerprintInfo?.rootFingerprint
+        ) {
+          throw new OneKeyLocalError(
+            'Device communication interrupted, please try again later (988251)',
+          );
+        }
+      }
       this.checkIfCancelled({ saveToDb, showUIProgress, errorMessage });
       await this.updateAccountExistsInDb({ account: accountForCreate });
       if (saveToCache) {

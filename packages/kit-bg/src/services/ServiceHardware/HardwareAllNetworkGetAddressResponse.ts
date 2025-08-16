@@ -1,3 +1,4 @@
+import type { IOneKeyError } from '@onekeyhq/shared/src/errors/types/errorTypes';
 import type { PromiseTarget } from '@onekeyhq/shared/src/utils/promiseUtils';
 import { createPromiseTarget } from '@onekeyhq/shared/src/utils/promiseUtils';
 import stringUtils from '@onekeyhq/shared/src/utils/stringUtils';
@@ -18,12 +19,22 @@ export class HardwareAllNetworkGetAddressResponse {
     promiseTarget.resolveTarget(item);
   }
 
+  _rejectAllResponseError: IOneKeyError | undefined = undefined;
+
+  rejectAllResponse(error: IOneKeyError) {
+    this._rejectAllResponseError = error;
+    Object.values(this.promiseTargets).forEach((target) => {
+      target.rejectTarget(error);
+    });
+  }
+
   destroy() {
     console.log('HardwareAllNetworkGetAddressResponse__destroy', {
       uuid: this.uuid,
     });
     this.promiseTargets = {};
     this.bundleLength = 0;
+    this._rejectAllResponseError = undefined;
   }
 
   promiseTargets: Record<
@@ -52,6 +63,10 @@ export class HardwareAllNetworkGetAddressResponse {
       this.promiseTargets[key] = promiseTarget;
     }
     const promiseTarget = this.promiseTargets[key];
+
+    if (this._rejectAllResponseError) {
+      promiseTarget.rejectTarget(this._rejectAllResponseError);
+    }
 
     return promiseTarget;
   }

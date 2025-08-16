@@ -195,6 +195,7 @@ export abstract class KeyringBase extends VaultContext {
       xpubSegwit,
       address,
       addresses,
+      __hwExtraInfo__,
     } of addressesInfo) {
       if (!path || isNil(xpub) || !addresses) {
         throw new OneKeyLocalError(
@@ -234,6 +235,7 @@ export abstract class KeyringBase extends VaultContext {
           address,
           addresses,
           template,
+          __hwExtraInfo__,
         });
       }
 

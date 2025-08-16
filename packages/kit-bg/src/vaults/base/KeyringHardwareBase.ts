@@ -12,12 +12,12 @@ import {
 } from '@onekeyhq/shared/src/errors/utils/deviceErrorUtils';
 import { HardwareSDK } from '@onekeyhq/shared/src/hardware/instance';
 import { defaultLogger } from '@onekeyhq/shared/src/logger/logger';
-import { EConfirmOnDeviceType } from '@onekeyhq/shared/types/device';
 import type {
   IDeviceResponse,
   IGetDeviceAccountDataParams,
   IHardwareGetPubOrAddressExtraInfo,
 } from '@onekeyhq/shared/types/device';
+import { EConfirmOnDeviceType } from '@onekeyhq/shared/types/device';
 
 import { EVaultKeyringTypes } from '../types';
 
@@ -196,6 +196,14 @@ export abstract class KeyringHardwareBase extends KeyringBase {
               resultAccount.__hwExtraInfo__ = {
                 rootFingerprint: account?.payload?.rootFingerprint,
               };
+
+              // TODO remove this
+              // resultAccount.__hwExtraInfo__ = undefined;
+              // if (index % 2 === 1) {
+              //   resultAccount.__hwExtraInfo__ = {
+              //     rootFingerprint: 1111,
+              //   };
+              // }
             }
             resultAccounts.push(resultAccount);
           }
