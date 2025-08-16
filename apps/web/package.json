@@ -8,7 +8,10 @@
     "clean": "yarn clean:build",
     "clean:build": "rimraf ./web-build && rimraf .tamagui && rimraf ./node_modules/.cache",
     "build": "yarn clean && cross-env NODE_ENV=production webpack build && cp ./web-build/index.html ./web-build/404.html && sh ./postbuild.sh",
-    "_folderslint": "yarn folderslint"
+    "_folderslint": "yarn folderslint",
+    "dev:web": "cross-env PORT=4000 vite --config vite.config.ts",
+    "build:web": "vite build --config vite.config.ts",
+    "preview:web": "vite preview --config vite.config.ts --port 4000"
   },
   "dependencies": {
     "@onekeyhq/components": "*",
@@ -16,8 +19,10 @@
     "@onekeyhq/shared": "*"
   },
   "devDependencies": {
+    "@vitejs/plugin-react": "^4.0.0",
     "folderslint": "^1.2.0",
-    "rimraf": "^3"
+    "rimraf": "^3",
+    "vite": "^5.0.0"
   },
   "private": true
 }
